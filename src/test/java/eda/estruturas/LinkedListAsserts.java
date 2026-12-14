@@ -1,6 +1,6 @@
 package eda.estruturas;
 
-import eda.
+import eda.estruturas.LinkedList;
 
 public class LinkedListAsserts {
     

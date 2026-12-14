@@ -1,5 +1,9 @@
-
 package eda.estruturas;
+
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedList;
+import java.util.List;
 
 public class BinarySearchTree {
 
@@ -28,7 +32,6 @@ public class BinarySearchTree {
         }
     }
 
-
     /**
      * Verifica se a árvore está vazia.
      */
@@ -44,11 +47,18 @@ public class BinarySearchTree {
     }
 
     /**
+     * Verifica se um valor existe na árvore.
+     */
+    public boolean contains(int v) {
+        return get(v) != null;
+    }
+
+    /**
      * Busca um valor na árvore.
      *
      * Retorna o nó encontrado ou null caso não exista.
      */
-    public No get(int v) {
+    private No get(int v) {
 
         No aux = root;
 
@@ -70,6 +80,48 @@ public class BinarySearchTree {
         }
 
         return null;
+    }
+
+    /**
+     * Percurso em ordem: preenche a lista com os valores em ordem crescente.
+     */
+    private void inOrder(No node, List<Integer> v) {
+        if (node == null) return;
+        inOrder(node.esq, v);
+        v.add(node.v);
+        inOrder(node.dir, v);
+    }
+
+    /**
+     * Transforma a árvore em um max-heap (pai >= filhos), percorrendo
+     * por níveis e atribuindo os valores do maior para o menor.
+     *
+     * ATENÇÃO: método destrutivo. Depois dele a árvore deixa de ser uma BST,
+     * então get, contains, add, remove, min, max e sucessor não funcionam mais
+     * corretamente.
+     */
+    public void heapMax() {
+        List<Integer> values = new ArrayList<>();
+        inOrder(root, values);
+
+        Deque<No> queue = new LinkedList<>();
+        if (root != null) {
+            queue.add(root);
+        }
+
+        int i = values.size() - 1;
+        while (!queue.isEmpty()) {
+            No node = queue.poll();
+
+            node.v = values.get(i--);
+
+            if (node.esq != null) {
+                queue.add(node.esq);
+            }
+            if (node.dir != null) {
+                queue.add(node.dir);
+            }
+        }
     }
 
     /**
@@ -129,7 +181,7 @@ public class BinarySearchTree {
     /**
      * Retorna o menor nó da árvore.
      */
-    public No min() {
+    private No min() {
 
         if (isEmpty()) {
             return null;
@@ -155,7 +207,7 @@ public class BinarySearchTree {
     /**
      * Retorna o maior nó da árvore.
      */
-    public No max() {
+    private No max() {
 
         if (isEmpty()) {
             return null;
@@ -183,7 +235,7 @@ public class BinarySearchTree {
      *
      * O sucessor é o menor valor maior que o valor atual.
      */
-    public No sucessor(No node) {
+    private No sucessor(No node) {
 
         if (node == null) {
             return null;
@@ -266,11 +318,20 @@ public class BinarySearchTree {
     }
 
     /**
+     * Remove um valor da árvore.
+     *
+     * Retorna true se a remoção foi realizada.
+     */
+    public boolean remove(int v) {
+        return remove(get(v));
+    }
+
+    /**
      * Remove um nó da árvore.
      *
      * Retorna true se a remoção foi realizada.
      */
-    public boolean remove(No node) {
+    private boolean remove(No node) {
 
         if (node == null) {
             return false;
