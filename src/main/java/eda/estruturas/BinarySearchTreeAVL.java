@@ -8,7 +8,22 @@ public class BinarySearchTreeAVL {
         return tamanho;
     }
 
-    // altura da árvore (árvore vazia = -1)
+    public boolean isEmpty() {
+        return root == null;
+    }
+
+    public boolean contains(int valor) {
+        Node atual = root;
+        while (atual != null) {
+            if (valor == atual.v) {
+                return true;
+            }
+            atual = valor < atual.v ? atual.left : atual.right;
+        }
+        return false;
+    }
+
+    // altura da árvore (árvore vazia = -1, folha = 0)
     public int altura() {
         return h(root);
     }
@@ -26,6 +41,7 @@ public class BinarySearchTreeAVL {
         return h(n.left) - h(n.right);
     }
 
+    // coloca y no lugar de x na ligação com o pai de x
     private void inverteParent(Node x, Node y) {
         y.parent = x.parent;
         if (x.parent == null) {
@@ -35,6 +51,34 @@ public class BinarySearchTreeAVL {
         } else {
             x.parent.left = y;
         }
+    }
+
+    private void rotacaoDireita(Node x) {
+        Node y = x.left;
+        inverteParent(x, y);
+        x.left = y.right;
+        if (y.right != null) {
+            y.right.parent = x;
+        }
+        y.right = x;
+        x.parent = y;
+
+        atualizaAltura(x); // x desceu: atualiza primeiro
+        atualizaAltura(y);
+    }
+
+    private void rotacaoEsquerda(Node x) {
+        Node y = x.right;
+        inverteParent(x, y);
+        x.right = y.left;
+        if (y.left != null) {
+            y.left.parent = x;
+        }
+        y.left = x;
+        x.parent = y;
+
+        atualizaAltura(x);
+        atualizaAltura(y);
     }
 
     private void corrigir(Node x, Node y, Node z) {
@@ -71,32 +115,27 @@ public class BinarySearchTreeAVL {
         }
     }
 
-    private void rotacaoDireita(Node x) {
-        Node y = x.left;
-        inverteParent(x,y);
-        x.left = y.right;
-        if (y.right != null) {
-            y.right.parent = x;
-        }
-        y.right = x;
-        x.parent = y;
-
-        atualizaAltura(x);
-        atualizaAltura(y);
+    public boolean isAVL() {
+        return isAVL(root);
     }
 
-    private void rotacaoEsquerda(Node x) {
-        Node y = x.right;
-        inverteParent(x,y);
-        x.right = y.left;
-        if (y.left != null) {
-            y.left.parent = x;
+    private boolean isAVL(Node x) {
+        if (x == null) {
+            return true;
         }
-        y.left = x;
-        x.parent = y;
-
-        atualizaAltura(x);
-        atualizaAltura(y);
+        if (x.h != 1 + Math.max(h(x.left), h(x.right))) {
+            return false;
+        }
+        if (Math.abs(balance(x)) > 1) {
+            return false;
+        }
+        if (x.left != null && x.left.parent != x) {
+            return false;
+        }
+        if (x.right != null && x.right.parent != x) {
+            return false;
+        }
+        return isAVL(x.left) && isAVL(x.right);
     }
 
     public void add(int valor) {

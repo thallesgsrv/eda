@@ -17,7 +17,6 @@ public class BinarySearchTreeRBTest {
     private static int passou = 0;
     private static int falhou = 0;
 
-    // ---------- reflexão ----------
     private static Object get(Object o, String campo) throws Exception {
         Field f = o.getClass().getDeclaredField(campo);
         f.setAccessible(true);

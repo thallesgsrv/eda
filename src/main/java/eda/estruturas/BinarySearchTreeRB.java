@@ -40,6 +40,75 @@ public class BinarySearchTreeRB {
         return n != null && n.red;
     }
 
+    // retorna -1 se os caminhos tiverem quantidades diferentes de nós pretos
+    private int alturaPreta(Node x) {
+        if (x == null) {
+            return 1;
+        }
+        int he = alturaPreta(x.left);
+        int hd = alturaPreta(x.right);
+        if (he == -1 || hd == -1 || he != hd) {
+            return -1;
+        }
+        return isRed(x) ? he : he + 1;
+    }
+
+    // altura preta (sem contar o nó nulo); lança exceção se a árvore for inválida
+    public int valorAlturaPreta() {
+        if (!ehPVValida()) {
+            throw new IllegalStateException("A árvore não é uma rubro-negra válida");
+        }
+        int altura = 0;
+        Node x = root;
+        while (x != null) {
+            if (!isRed(x)) {
+                altura++;
+            }
+            x = x.left;
+        }
+        return altura;
+    }
+
+    private boolean semVermelhoDuplo(Node n) {
+        if (n == null) {
+            return true;
+        }
+        if (n.red && (isRed(n.left) || isRed(n.right))) {
+            return false;
+        }
+        return semVermelhoDuplo(n.left) && semVermelhoDuplo(n.right);
+    }
+
+    private boolean estruturaValida(Node n, long min, long max) {
+        if (n == null) {
+            return true;
+        }
+        if (n.v <= min || n.v >= max) {
+            return false;
+        }
+        if (n.left != null && n.left.parent != n) {
+            return false;
+        }
+        if (n.right != null && n.right.parent != n) {
+            return false;
+        }
+        return estruturaValida(n.left, min, n.v)
+                && estruturaValida(n.right, n.v, max);
+    }
+
+    public boolean ehPVValida() {
+        if (root == null) {
+            return true;
+        }
+        if (root.parent != null || isRed(root)) {
+            return false;
+        }
+        return estruturaValida(root, Long.MIN_VALUE, Long.MAX_VALUE)
+                && semVermelhoDuplo(root)
+                && alturaPreta(root) != -1;
+    }
+
+    // coloca y no lugar de x na ligação com o pai de x
     private void inverteParent(Node y, Node x) {
         y.parent = x.parent;
         if (x.parent == null) {
@@ -73,37 +142,30 @@ public class BinarySearchTreeRB {
         x.parent = y;
     }
 
-    // Restaura as regras depois de inserir o nó z (vermelho).
-    // Só há problema quando z e seu pai são vermelhos.
     private void corrigirInsercao(Node z) {
-        while (z.parent != null && z.parent.red) {
+        while (isRed(z.parent)) {
             Node pai = z.parent;
-            Node avo = pai.parent;
+            Node avo = pai.parent; // nunca é null: pai é vermelho, logo não é a raiz
 
             if (pai == avo.left) {
                 Node tio = avo.right;
-
                 if (isRed(tio)) {
-                    // Caso 1: tio vermelho -> recolore e sobe
                     pai.red = false;
                     tio.red = false;
                     avo.red = true;
                     z = avo;
                 } else {
-                    // Caso 2: z é filho direito -> vira o caso 3
                     if (z == pai.right) {
                         z = pai;
                         rotacaoEsquerda(z);
                         pai = z.parent;
                     }
-                    // Caso 3: z é filho esquerdo
                     pai.red = false;
                     avo.red = true;
                     rotacaoDireita(avo);
                 }
             } else {
                 Node tio = avo.left;
-
                 if (isRed(tio)) {
                     pai.red = false;
                     tio.red = false;
